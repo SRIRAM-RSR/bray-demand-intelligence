@@ -1,0 +1,49 @@
+__pycache__/
+*.py[cod]
+*$py.class
+
+# Virtual environments and local secrets
+.venv/
+venv/
+.env
+.env.*
+!.env.example
+.streamlit/secrets.toml
+
+# Build and test outputs
+*.egg-info/
+dist/
+build/
+.pytest_cache/
+
+# Local experiment tracking
+mlruns/
+mlartifacts/
+/mlflow.db
+/mlflow.db-shm
+/mlflow.db-wal
+
+# Downloaded datasets and generated data products
+/online_retail_II.csv
+data/raw/*
+data/bronze/*
+data/silver/*
+data/gold/*
+data/features/*
+data/forecasts/*
+data/events/*
+data/*.duckdb
+data/*.duckdb.wal
+!data/**/.gitkeep
+artifacts/
+
+# Generated run reports
+/reports/chronos2_run_meta.json
+/reports/chronos2_vs_ma_summary.json
+/reports/data_quality_report.json
+/reports/executive_report.md
+
+# Logs and operating-system files
+*.log
+.DS_Store
+Thumbs.db

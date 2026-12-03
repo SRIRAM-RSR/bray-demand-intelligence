@@ -1,0 +1,67 @@
+app:
+  name: "Bray Demand Intelligence"
+  tagline: "Predict Demand. Understand Markets. Explain Every Change."
+  version: "0.1.0"
+
+paths:
+  data_dir: "data"
+  raw_dir: "data/raw"
+  bronze_dir: "data/bronze"
+  silver_dir: "data/silver"
+  gold_dir: "data/gold"
+  features_dir: "data/features"
+  forecasts_dir: "data/forecasts"
+  events_dir: "data/events"
+  duckdb_path: "data/bray_demand.duckdb"
+  reports_dir: "reports"
+  artifacts_dir: "artifacts"
+  mlflow_uri: "mlruns"
+
+ingestion:
+  primary_dataset: "uci_online_retail_ii"
+  uci_online_retail_ii:
+    url: "https://archive.ics.uci.edu/ml/machine-learning-databases/00502/online_retail_II.xlsx"
+    filename: "online_retail_II.xlsx"
+    license: "CC BY 4.0"
+  cancellation_policy: "net_demand_non_negative" # options: exclude_cancellations, net_demand_non_negative, raw_net
+  min_history_weeks: 12
+
+demand_analysis:
+  frequency: "W"
+  sbc_adi_threshold: 1.32
+  sbc_cv2_threshold: 0.49
+  anomaly_z_threshold: 2.5
+
+forecasting:
+  frequency: "W"
+  horizon: 4
+  context_length: 104
+  quantile_levels: [0.1, 0.5, 0.9]
+  chronos2:
+    model_id: "amazon/chronos-2"
+    device: "auto" # auto, cuda, cpu
+    batch_size: 64
+    chunk_size: 250
+    max_skus: null # null = all eligible SKUs; integer = cap for quick runs
+  moving_average:
+    window: 4
+  croston_sba:
+    alpha: 0.1
+  seasonal_naive:
+    season_length: 52
+
+backtesting:
+  n_origins: 3
+  horizon: 4
+  step_size: 4
+  min_train_weeks: 26
+
+events:
+  fred_series:
+    DCOILWTICO: "Crude Oil Prices: West Texas Intermediate (WTI)"
+    DCOILBRENTEU: "Crude Oil Prices: Brent - Europe"
+    PPIACO: "Producer Price Index by Commodity: All Commodities"
+    INDPRO: "Industrial Production: Total Index"
+  world_bank_indicators:
+    NV.IND.TOTL.ZS: "Industry (including construction), value added (% of GDP)"
+    NE.GDI.TOTL.ZS: "Gross capital formation (% of GDP)"
