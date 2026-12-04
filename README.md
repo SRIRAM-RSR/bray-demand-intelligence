@@ -18,7 +18,7 @@ An enterprise-grade AI-powered demand forecasting, market event intelligence, sc
    - Evaluates historical event impact via Before/After windows, Interrupted Time-Series (ITS) counterfactuals, and Difference-in-Differences (DiD).
    - Simulates forward-looking scenarios with transparent separation between Chronos-2 baseline and event adjustment, tracked in an **Event Prediction Register**.
 5. **Enterprise 10-Page Streamlit Dashboard**:
-   - Executive Overview, Demand Explorer, SKU Forecasting, Event Intelligence, Scenario Lab, Root Cause Analysis, Forecast Performance, Event Outcome Validation, Data & Pipeline Operations, and Model & System Configuration, unified by a dark slate palette and consistent forecast visualization.
+   - Executive Overview, Demand Explorer, SKU Forecasting, Event Intelligence, Scenario Lab, Root Cause Analysis, Forecast Performance, Event Outcome Validation, Data & Pipeline Operations, and Model & System Configuration.
 
 ## Quickstart
 

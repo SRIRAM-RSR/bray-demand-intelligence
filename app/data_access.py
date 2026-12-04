@@ -105,6 +105,54 @@ def load_event_register() -> pd.DataFrame:
 
 
 @st.cache_data(ttl=300)
+def load_driver_taxonomy() -> pd.DataFrame:
+    s = get_settings()
+    return _read_parquet_safe(s.paths.data_dir / "research/driver_taxonomy.parquet")
+
+
+@st.cache_data(ttl=300)
+def load_evidence_registry() -> pd.DataFrame:
+    s = get_settings()
+    return _read_parquet_safe(s.paths.data_dir / "research/evidence_registry.parquet")
+
+
+@st.cache_data(ttl=300)
+def load_knowledge_graph() -> pd.DataFrame:
+    s = get_settings()
+    return _read_parquet_safe(s.paths.data_dir / "knowledge_graph/kg_relationships.parquet")
+
+
+@st.cache_data(ttl=300)
+def load_pilot_results() -> pd.DataFrame:
+    s = get_settings()
+    return _read_parquet_safe(s.paths.data_dir / "industrial_proxies/pilot_causal_results.parquet")
+
+
+@st.cache_data(ttl=300)
+def load_fred_industrial_panel() -> pd.DataFrame:
+    s = get_settings()
+    df = _read_parquet_safe(s.paths.data_dir / "industrial_proxies/fred_industrial_panel.parquet")
+    if not df.empty:
+        df["date"] = pd.to_datetime(df["date"])
+    return df
+
+
+@st.cache_data(ttl=300)
+def load_comtrade_hs8481() -> pd.DataFrame:
+    s = get_settings()
+    return _read_parquet_safe(s.paths.data_dir / "industrial_proxies/comtrade_hs8481_valves.parquet")
+
+
+@st.cache_data(ttl=300)
+def load_oil_shocks() -> pd.DataFrame:
+    s = get_settings()
+    df = _read_parquet_safe(s.paths.events_dir / "oil_market_shocks.parquet")
+    if not df.empty and "date" in df.columns:
+        df["date"] = pd.to_datetime(df["date"])
+    return df
+
+
+@st.cache_data(ttl=300)
 def load_json_report(filename: str) -> dict:
     s = get_settings()
     p = s.paths.reports_dir / filename

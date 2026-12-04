@@ -82,8 +82,28 @@ class DataQualityReport(BaseModel):
     cancellation_policy: str = "net_demand_non_negative"
 
 
+CausalEvidenceStatus = Literal[
+    "CAUSAL_EVIDENCE_SUPPORTED",
+    "ASSOCIATION_ONLY",
+    "RESEARCH_SUPPORTED_NOT_EMPIRICALLY_VALIDATED",
+    "EMPIRICALLY_INCONCLUSIVE",
+    "NO_DETECTABLE_EFFECT",
+    "INSUFFICIENT_DATA",
+    "IDENTIFICATION_FAILED",
+]
+
+EventLifecycleType = Literal[
+    "UNEXPECTED_SHOCK",
+    "ANNOUNCED_FUTURE",
+    "ANTICIPATED_POLICY",
+    "IMPLEMENTED_POLICY",
+    "CANCELLED_POSTPONED",
+    "GRADUAL_TREND",
+]
+
+
 class MarketEventRecord(BaseModel):
-    """Structured market event schema with mandatory source evidence."""
+    """Structured market event schema with full lifecycle dates and mandatory source evidence."""
 
     event_id: str
     event_title: str
@@ -96,18 +116,31 @@ class MarketEventRecord(BaseModel):
         "Industry & Company",
     ]
     event_subcategory: str
+    driver_id: str | None = None
+    event_lifecycle_type: EventLifecycleType = "IMPLEMENTED_POLICY"
+    event_status: Literal["ACTIVE", "RESOLVED", "PENDING_IMPLEMENTATION", "CANCELLED"] = "ACTIVE"
     source_name: str
     source_url: str
+    source_reliability: Literal["OFFICIAL_STATISTICAL", "PEER_REVIEWED", "INSTITUTIONAL", "NEWS_SECONDARY"] = "INSTITUTIONAL"
+    discovery_date: date | None = None
     publication_date: date
+    announcement_date: date | None = None
+    enactment_date: date | None = None
     occurrence_date: date
     effective_date: date | None = None
+    expected_implementation_date: date | None = None
+    actual_implementation_date: date | None = None
+    resolution_date: date | None = None
     ingestion_timestamp: datetime
     geography: str
     affected_industries: list[str] = Field(default_factory=list)
     affected_commodities: list[str] = Field(default_factory=list)
     affected_customers: list[str] = Field(default_factory=list)
+    event_magnitude: str | None = None
     event_direction: Literal["POSITIVE", "NEGATIVE", "MIXED", "NEUTRAL"]
     potential_impact: Literal["HIGH", "MEDIUM", "LOW"]
     confidence_score: float = Field(ge=0.0, le=1.0)
+    uncertainty_note: str | None = None
     evidence: str
+    related_event_ids: list[str] = Field(default_factory=list)
     verification_status: Literal["VERIFIED_EXTERNAL", "STRUCTURED_SERIES", "USER_DEFINED"] = "VERIFIED_EXTERNAL"

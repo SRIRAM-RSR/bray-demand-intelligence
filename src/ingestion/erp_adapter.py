@@ -57,7 +57,56 @@ class ERPAdapter:
         # Default metadata where absent in public benchmarks
         df["warehouse"] = df["warehouse"].fillna("DEFAULT")
         df["currency"] = df["currency"].fillna("GBP" if self.source_name == "uci_online_retail_ii" else "USD")
+
+        # Preserve optional industrial Bray ERP fields if present
+        optional_bray_cols = [
+            "customer_country",
+            "customer_sub_industry",
+            "actual_shipment_date",
+            "actual_shipped_quantity",
+            "order_creation_date",
+            "order_modification_date",
+            "cancellation_date",
+            "product_material",
+            "pressure_class",
+            "product_size",
+            "valve_application",
+            "distributor_end_user_flag",
+            "supplier",
+            "sourcing_country",
+            "project_stage",
+            "mro_vs_new_project",
+        ]
+        for col in optional_bray_cols:
+            if col in raw_df.columns:
+                df[col] = raw_df[col]
         return df
+
+    @staticmethod
+    def aggregate_demand(
+        silver_df: pd.DataFrame,
+        freq: str = "W",
+        group_cols: list[str] | None = None,
+    ) -> pd.DataFrame:
+        """Aggregate cleaned Silver ERP records by SKU/customer/region at Weekly ('W') or Monthly ('M') frequency."""
+        df = silver_df.copy()
+        df["order_date"] = pd.to_datetime(df["order_date"])
+        if freq == "M":
+            df["period_start"] = df["order_date"].dt.to_period("M").dt.to_timestamp()
+        else:
+            df["period_start"] = df["order_date"].dt.to_period("W-SUN").apply(lambda p: p.start_time)
+
+        dims = group_cols or ["sku_id"]
+        return (
+            df.groupby(dims + ["period_start"], as_index=False, dropna=False)
+            .agg(
+                net_demand_quantity=("net_demand_quantity", "sum"),
+                order_quantity=("order_quantity", "sum"),
+                order_lines=("order_quantity", "count"),
+            )
+            .sort_values(dims + ["period_start"])
+            .reset_index(drop=True)
+        )
 
 
 def get_erp_integration_spec() -> dict[str, Any]:
@@ -77,9 +126,30 @@ def get_erp_integration_spec() -> dict[str, Any]:
             "project_id",
             "cancellation_status",
         ],
+        "optional_industrial_fields": [
+            "customer_country",
+            "customer_sub_industry",
+            "actual_shipment_date",
+            "actual_shipped_quantity",
+            "order_creation_date",
+            "order_modification_date",
+            "cancellation_date",
+            "unit_price",
+            "currency",
+            "product_material",
+            "pressure_class",
+            "product_size",
+            "valve_application",
+            "distributor_end_user_flag",
+            "supplier",
+            "sourcing_country",
+            "project_stage",
+            "mro_vs_new_project",
+        ],
         "supported_formats": ["CSV", "Excel (.xlsx/.xls)", "Parquet"],
         "notes": (
             "No Bray ERP credentials or live connection are configured. "
-            "Place an export file in data/raw/ or upload via Page 9 with column mapping."
+            "Place an export file in data/raw/ or upload via Page 9 with column mapping. "
+            "Optional industrial fields are preserved when present and never assumed."
         ),
     }
